@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenfield University — Online Enrollment System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- ==================================================================== -->
+  <!-- VIEW 1: REALISTIC UNIVERSITY LOGIN SCREEN                            -->
+  <!-- ==================================================================== -->
+  <div id="loginScreen" class="login-layout">
+    <div class="login-card">
+      <div class="univ-brand">
+        <div class="univ-crest">GU</div>
+        <div>
+          <h1>Greenfield University</h1>
+          <p>Online Enrollment &amp; Academic Records Portal</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="portal-form" autocomplete="off">
+        <div id="loginAlert" class="alert hidden"></div>
+
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter portal username" required />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password" required />
+        </div>
+
+        <label class="show-pw-row">
+          <input type="checkbox" id="chkShowPassword" />
+          <span>Show password</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In to Portal</button>
+      </form>
+
+      <details class="test-accounts-drawer">
+        <summary>Dummy System Test Accounts</summary>
+        <div class="accounts-grid">
+          <div><strong>Student:</strong> <code>student</code> / <code>student123</code></div>
+          <div><strong>Student 2:</strong> <code>ana</code> / <code>ana123</code></div>
+          <div><strong>Instructor:</strong> <code>instructor</code> / <code>inst123</code></div>
+          <div><strong>Registrar:</strong> <code>registrar</code> / <code>reg123</code></div>
+          <div><strong>Admin:</strong> <code>admin</code> / <code>admin123</code></div>
+        </div>
+      </details>
+
+      <div class="login-footer">
+        1st Semester, AY 2026–2027 · Local Test Environment (<code>127.0.0.1</code>)
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- VIEW 2: AUTHENTICATED ENROLLMENT PORTAL                              -->
+  <!-- ==================================================================== -->
+  <div id="portalScreen" class="portal-layout hidden">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="univ-crest sm">GU</div>
+        <div>
+          <div class="brand-title">Greenfield Univ</div>
+          <div class="brand-sub">Enrollment System</div>
+        </div>
+      </div>
+
+      <div class="user-card">
+        <div id="sidebarUserName" class="user-name">—</div>
+        <div class="user-meta">
+          <span id="sidebarUserRole" class="role-badge">Role</span>
+          <span id="sidebarUserId" class="id-text"></span>
+        </div>
+        <div id="sidebarUserDept" class="dept-text"></div>
+      </div>
+
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-bottom">
+        <button id="btnLogout" class="btn btn-outline btn-block">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Course Catalog</h2>
+          <p id="pageSubtitle" class="topbar-sub">1st Semester, AY 2026–2027</p>
+        </div>
+        <div class="topbar-right">
+          <span class="route-indicator" title="Tip: Try changing the URL hash (e.g. #/admin/users) as a Student to test 403 Access Denied!">
+            Route: <code id="currentRouteBadge">#/catalog</code>
+          </span>
+        </div>
+      </header>
+
+      <main id="portalContent" class="content-body"></main>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- SUBTLE FLOATING TEST HARNESS BAR (BOTTOM-RIGHT CORNER)               -->
+  <!-- Lets you switch Vulnerable vs. Patched SQL while testing the app     -->
+  <!-- ==================================================================== -->
+  <div class="test-bar" id="testBar">
+    <div class="test-bar-main">
+      <span class="test-bar-label">SQL Query Mode:</span>
+      <button id="btnSqlVuln" class="seg-btn vuln active" title="Raw SQL string concatenation on Login & Course Search">
+        Vulnerable
+      </button>
+      <button id="btnSqlParam" class="seg-btn safe" title="Parameterized queries (?) + scrypt verification">
+        Parameterized
+      </button>
+      <button id="btnToggleMoreTools" class="seg-btn icon-btn" title="More local test controls">⚙</button>
+    </div>
+
+    <div id="testBarDrawer" class="test-bar-drawer hidden">
+      <label class="drawer-check">
+        <input type="checkbox" id="chkRateLimit" checked />
+        <span>Login Rate Limiting (8 attempts / 15s)</span>
+      </label>
+      <div class="drawer-actions">
+        <button id="btnTamperDb" class="btn-mini warn" title="Simulate editing Enrollment #3 grade directly in SQLite file without HMAC key">
+          Simulate External DB Grade Edit
+        </button>
+        <button id="btnRestoreDbGrade" class="btn-mini">Restore Grade</button>
+        <button id="btnResetDb" class="btn-mini danger">Reset All Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

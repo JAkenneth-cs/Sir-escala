@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topic G — Designing Security Controls (Presentation Slides)</title>
+  <style>
+    :root {
+      --bg: #14151c;
+      --card: #1d1f2b;
+      --border: #31354a;
+      --text: #f3f4f8;
+      --muted: #a6adc4;
+      --orange: #f07c49;
+      --cyan: #4fc3dc;
+      --emerald: #34d399;
+      --danger: #f87171;
+      --plum-bg: #3b1c36;
+      --plum-border: #8d437e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    code, pre {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    code {
+      background: rgba(255,255,255,0.09);
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: #e2e8f0;
+    }
+
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 4rem 6rem 5rem;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at 88% 18%, rgba(240,124,73,0.07) 0%, transparent 45%), var(--bg);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .watermark {
+      position: absolute;
+      right: 4rem;
+      top: 1.5rem;
+      font-family: Georgia, serif;
+      font-size: 13rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.035);
+      pointer-events: none;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .eyebrow {
+      color: var(--orange);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 3.3rem;
+      margin: 0 0 1rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.45rem;
+      margin: 0 0 1.4rem;
+    }
+
+    .lead {
+      font-size: 1.3rem;
+      color: var(--muted);
+      max-width: 820px;
+      line-height: 1.55;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.6rem;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.7rem;
+    }
+
+    .box.cyan {
+      border-color: rgba(79,195,220,0.45);
+      background: linear-gradient(180deg, rgba(79,195,220,0.08), var(--card));
+    }
+
+    .box.ethics {
+      background: var(--plum-bg);
+      border-color: var(--plum-border);
+      color: #f8d0ef;
+      margin-top: 1.4rem;
+    }
+
+    .box h3 {
+      margin: 0 0 0.65rem;
+      font-size: 1.3rem;
+      color: #fff;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      margin-bottom: 0.6rem;
+    }
+    .tag-cyan { background: rgba(79,195,220,0.18); color: var(--cyan); }
+    .tag-orange { background: rgba(240,124,73,0.18); color: var(--orange); }
+    .tag-green { background: rgba(52,211,153,0.18); color: var(--emerald); }
+    .tag-red { background: rgba(248,113,113,0.18); color: var(--danger); }
+
+    ul {
+      margin: 0;
+      padding-left: 1.3rem;
+      font-size: 1.12rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    li { margin-bottom: 0.5rem; }
+    .muted { color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 0.72rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: rgba(255,255,255,0.04);
+      color: var(--cyan);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    td.c, th.c { text-align: center; }
+    .yes { color: var(--emerald); font-weight: 800; }
+    .no { color: #64748b; }
+
+    pre {
+      background: #0c0d12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 0.6rem 0 0;
+      color: #e2e8f0;
+    }
+
+    .footer-nav {
+      position: fixed;
+      bottom: 1.2rem;
+      left: 6rem;
+      right: 6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 0.5rem;
+      pointer-events: auto;
+    }
+
+    .nav-btns button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .nav-btns button:hover { border-color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- SLIDE 1: OVERVIEW -->
+    <section class="slide active">
+      <div class="watermark">G</div>
+      <div class="eyebrow">— TOPIC G</div>
+      <h1>Designing Security Controls</h1>
+      <p class="lead">Protecting an Online University Enrollment System across architecture, access control, cryptography, auditing, and database queries.</p>
+
+      <div class="grid-2" style="margin-top: 1.6rem;">
+        <div class="box">
+          <span class="tag tag-orange">TOPICS COVERED</span>
+          <ul>
+            <li>Security goals: <strong>Confidentiality, Integrity, Availability</strong></li>
+            <li><strong>Authentication</strong> vs. <strong>Authorization</strong></li>
+            <li><strong>Access control lists (ACLs)</strong> and user roles</li>
+            <li><strong>Encryption:</strong> data at rest &amp; data in transit</li>
+            <li><strong>Audit trails</strong> and logging</li>
+            <li>Security issues in <strong>design</strong> vs. in <strong>operation</strong></li>
+          </ul>
+        </div>
+        <div>
+          <div class="box cyan">
+            <span class="tag tag-cyan">LIVE SYSTEM DEMO</span>
+            <p style="font-size:1.12rem; line-height:1.6; margin:0;">
+              <strong>Greenfield University Enrollment Portal</strong> (Node.js + SQLite):<br/>
+              1. Role &amp; Permission Matrix (<strong>Student, Instructor, Registrar, Admin</strong>)<br/>
+              2. Live <strong>SQL Injection</strong> vs. <strong>Parameterized Queries</strong>
+            </p>
+          </div>
+          <div class="box ethics">
+            <strong>Ethics Rule:</strong> Demonstrate attacks <em>only</em> on our own local test system (<code>127.0.0.1</code>). Never test on real school or public systems.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: CIA TRIAD -->
+    <section class="slide">
+      <div class="watermark">1</div>
+      <div class="eyebrow">— MUST COVER 1 · SECURITY GOALS</div>
+      <h2>Confidentiality, Integrity, Availability</h2>
+      <div class="grid-3">
+        <div class="box">
+          <span class="tag tag-cyan">CONFIDENTIALITY</span>
+          <h3>Keep Private Data Secret</h3>
+          <ul>
+            <li>Prevent unauthorized disclosure of sensitive records.</li>
+            <li><strong>Enrollment Example:</strong> Students can only view their <em>own</em> grades and scholarship IDs — never a classmate's.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <span class="tag tag-green">INTEGRITY</span>
+          <h3>Prevent Unauthorized Tampering</h3>
+          <ul>
+            <li>Ensure records remain accurate, authentic, and unaltered.</li>
+            <li><strong>Enrollment Example:</strong> Only Instructors encode grades, sealed with <code>HMAC-SHA256</code> to detect direct DB edits.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <span class="tag tag-orange">AVAILABILITY</span>
+          <h3>Keep System Reliable &amp; Online</h3>
+          <ul>
+            <li>Ensure authorized users can access services when needed.</li>
+            <li><strong>Enrollment Example:</strong> Login rate limiting (<code>HTTP 429</code>) stops bot floods during peak enrollment week.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: AUTHN VS AUTHZ -->
+    <section class="slide">
+      <div class="watermark">2</div>
+      <div class="eyebrow">— MUST COVER 2 · IDENTITY VS. PERMISSIONS</div>
+      <h2>Authentication vs. Authorization</h2>
+      <div class="grid-2">
+        <div class="box">
+          <span class="tag tag-orange">AUTHENTICATION (AuthN)</span>
+          <h3>“Who are you?”</h3>
+          <ul>
+            <li>Verifies identity using credentials (username + salted <code>scrypt</code> password hash, MFA, session token).</li>
+            <li>Happens <strong>first</strong> at sign-in.</li>
+            <li>If unknown or invalid → <strong><code>401 Unauthorized</code></strong>.</li>
+          </ul>
+        </div>
+        <div class="box cyan">
+          <span class="tag tag-cyan">AUTHORIZATION (AuthZ)</span>
+          <h3>“What can you do?”</h3>
+          <ul>
+            <li>Verifies whether the authenticated user's role has permission for the requested action or URL.</li>
+            <li>Enforced on <strong>every backend API request</strong> (never rely on hiding UI buttons!).</li>
+            <li>If not permitted → <strong><code>403 Forbidden</code></strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ACLS & USER ROLES -->
+    <section class="slide">
+      <div class="watermark">3</div>
+      <div class="eyebrow">— MUST COVER 3 · ACCESS CONTROL MODELS</div>
+      <h2>Access Control Lists (ACLs) &amp; User Roles</h2>
+      <div class="grid-2">
+        <div class="box">
+          <span class="tag tag-orange">ACL VS. RBAC</span>
+          <ul>
+            <li><strong>Access Control List (ACL):</strong> Attached directly to a resource listing who can read/write it (e.g., <code>grades_table → Instructor: Write</code>).</li>
+            <li><strong>Role-Based Access Control (RBAC):</strong> Groups permissions into job roles (<strong>Student, Instructor, Registrar, Admin</strong>). Scales cleanly for thousands of students.</li>
+          </ul>
+        </div>
+        <div class="box cyan">
+          <span class="tag tag-cyan">CORE DESIGN PRINCIPLES</span>
+          <ul>
+            <li><strong>Least Privilege:</strong> Grant every role <em>only</em> the minimum permissions needed for its duties.</li>
+            <li><strong>Separation of Duties:</strong> Split critical steps across roles — Students request courses, Registrars approve load, Instructors submit grades, Admins manage users &amp; logs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: ROLE & PERMISSION MATRIX (REQUIRED DEMO 1) -->
+    <section class="slide">
+      <div class="watermark">M</div>
+      <div class="eyebrow">— REQUIRED DEMO 1 · ENROLLMENT SYSTEM RBAC</div>
+      <h2>Role &amp; Permission Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Permission / Action</th>
+            <th>Protected API Endpoint</th>
+            <th class="c">Student</th>
+            <th class="c">Instructor</th>
+            <th class="c">Registrar</th>
+            <th class="c">Admin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>View Course Catalog</strong></td>
+            <td><code>GET /api/courses</code></td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c yes">✓ Allow</td>
+          </tr>
+          <tr>
+            <td><strong>Enroll / Drop Own Subjects</strong></td>
+            <td><code>POST /api/enrollments</code></td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+          </tr>
+          <tr>
+            <td><strong>View Personal Grades</strong></td>
+            <td><code>GET /api/my-grades</code></td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+          </tr>
+          <tr>
+            <td><strong>View Class Roster</strong></td>
+            <td><code>GET /api/roster</code></td>
+            <td class="c no">—</td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c no">—</td>
+          </tr>
+          <tr>
+            <td><strong>Encode / Submit Student Grades</strong></td>
+            <td><code>POST /api/grades</code></td>
+            <td class="c no">—</td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+          </tr>
+          <tr>
+            <td><strong>Approve Enrollment &amp; Master Records</strong></td>
+            <td><code>POST /api/registrar/*</code></td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+            <td class="c yes">✓ Allow</td>
+            <td class="c no">—</td>
+          </tr>
+          <tr>
+            <td><strong>Manage Users, Matrix &amp; Audit Logs</strong></td>
+            <td><code>GET/POST /api/admin/*</code></td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+            <td class="c no">—</td>
+            <td class="c yes">✓ Allow</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 6: ENCRYPTION AT REST & IN TRANSIT -->
+    <section class="slide">
+      <div class="watermark">4</div>
+      <div class="eyebrow">— MUST COVER 4 · CRYPTOGRAPHIC PROTECTION</div>
+      <h2>Encryption: Data at Rest &amp; Data in Transit</h2>
+      <div class="grid-2">
+        <div class="box">
+          <span class="tag tag-green">DATA AT REST (DATABASE / DISK)</span>
+          <h3>Protects Stored Files &amp; Backups</h3>
+          <ul>
+            <li>Protects <code>enrollment.db</code> if storage is stolen or tables leak.</li>
+            <li><strong>Passwords:</strong> One-way salted <code>scrypt</code> hashes — never reversible to plaintext.</li>
+            <li><strong>Sensitive Student IDs / Financial Aid:</strong> Encrypted with <code>AES-256-GCM</code> (authenticated ciphertext + tamper tag).</li>
+          </ul>
+        </div>
+        <div class="box cyan">
+          <span class="tag tag-cyan">DATA IN TRANSIT (NETWORK / WI-FI)</span>
+          <h3>Protects Moving Network Packets</h3>
+          <ul>
+            <li>Protects logins, tokens, and grades moving over campus Wi-Fi or the internet.</li>
+            <li><strong>Plain HTTP:</strong> Exposes passwords in readable text to packet sniffers.</li>
+            <li><strong>HTTPS (TLS 1.3):</strong> Encrypts the transport tunnel end-to-end between browser and server.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: AUDIT TRAILS & LOGGING -->
+    <section class="slide">
+      <div class="watermark">5</div>
+      <div class="eyebrow">— MUST COVER 5 · DETECTIVE CONTROLS</div>
+      <h2>Audit Trails and Logging</h2>
+      <div class="grid-2">
+        <div class="box">
+          <span class="tag tag-cyan">WHAT TO LOG (ACCOUNTABILITY)</span>
+          <ul>
+            <li><strong>When:</strong> Accurate UTC timestamp</li>
+            <li><strong>Who &amp; Where:</strong> Username, Role, IP address</li>
+            <li><strong>What:</strong> Action &amp; target endpoint (logins, grade submissions, role changes)</li>
+            <li><strong>Outcome:</strong> <code>200_OK</code>, <code>401_FAIL</code>, <code>403_FORBIDDEN</code>, <code>429_BLOCKED</code>, <code>ALERT_SQLI</code></li>
+          </ul>
+        </div>
+        <div class="box">
+          <span class="tag tag-red">WHAT NEVER TO LOG</span>
+          <ul>
+            <li><strong>Never log</strong> plaintext passwords (even failed password typos!).</li>
+            <li><strong>Never log</strong> session tokens, API secrets, or <code>AES-256</code> encryption keys.</li>
+            <li>Restrict audit log viewing strictly to <strong>Admin</strong> (<code>audit:view</code>) and protect logs from deletion.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: SECURITY ISSUES IN DESIGN VS OPERATION -->
+    <section class="slide">
+      <div class="watermark">6</div>
+      <div class="eyebrow">— MUST COVER 6 · WHERE VULNERABILITIES HAPPEN</div>
+      <h2>Security Issues: Design vs. Operation</h2>
+      <div class="grid-2">
+        <div class="box">
+          <span class="tag tag-red">ISSUES IN DESIGN (ARCHITECTURE / CODE)</span>
+          <h3>Built Broken Before Launch</h3>
+          <ul>
+            <li>Building SQL queries with string concatenation instead of <code>?</code> parameters.</li>
+            <li>Hiding buttons on the UI without server-side RBAC checks.</li>
+            <li>Storing plaintext passwords or giving one role unchecked control.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <span class="tag tag-orange">ISSUES IN OPERATION (RUNTIME / HUMAN)</span>
+          <h3>Mismanaged During Live Use</h3>
+          <ul>
+            <li>Accidentally assigning a student assistant to the <code>Admin</code> role.</li>
+            <li>Weak/shared staff passwords (<code>admin123</code>) or sticky-note credentials.</li>
+            <li>Expired HTTPS certificates, disabled rate limits, or unreviewed audit logs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: SQL INJECTION & PARAMETERIZED QUERIES (REQUIRED DEMO 2) -->
+    <section class="slide">
+      <div class="watermark">SQL</div>
+      <div class="eyebrow">— REQUIRED DEMO 2 · PREVENTING INJECTION</div>
+      <h2>SQL Injection &amp; Parameterized Queries</h2>
+      <div class="grid-2">
+        <div class="box">
+          <span class="tag tag-red">❌ VULNERABLE (STRING CONCATENATION)</span>
+          <p class="muted" style="margin:0;">User input mixes directly with SQL code. Entering <code>admin' --</code> closes the string and comments out the password check!</p>
+          <pre>const rawQuery = `
+  SELECT * FROM users
+  WHERE username = '${username}'
+    AND password = '${password}'
+`;
+db.prepare(rawQuery).all();</pre>
+        </div>
+        <div class="box cyan">
+          <span class="tag tag-green">✅ SECURE (PARAMETERIZED QUERY)</span>
+          <p class="muted" style="margin:0;">SQLite compiles the SQL structure with <code>?</code> <strong>first</strong>, then binds input strictly as non-executable text data.</p>
+          <pre>const paramSql = `
+  SELECT * FROM users
+  WHERE username = ? AND is_active = 1
+`;
+const user = db.prepare(paramSql)
+               .get(String(username));</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-nav">
+    <div id="slideCounter">Slide 1 / 9</div>
+    <div class="nav-btns">
+      <button id="prevBtn">← Prev</button>
+      <button id="nextBtn">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('slideCounter').textContent = `Slide ${idx + 1} / ${slides.length}`;
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => show(idx - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => show(idx + 1));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') show(idx + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(idx - 1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "topic-g-security-controls-sim",
+  "version": "1.0.0",
+  "description": "Topic G: Designing Security Controls - Interactive Enrollment System & SQL Injection Simulation (Local Educational Lab)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings test-sim.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

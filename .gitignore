@@ -1,0 +1,11 @@
+# SQLite database is auto-created & seeded on startup by server.js
+enrollment.db
+enrollment.db-journal
+enrollment.db-wal
+enrollment.db-shm
+enrollment_sim.db
+
+# Node / OS files
+node_modules/
+.DS_Store
+Thumbs.db
